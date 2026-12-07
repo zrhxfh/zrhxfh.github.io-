@@ -344,7 +344,6 @@
       font-weight:900;
     }
 
-    /* 快递页面 */
     .panel{
       background:var(--card);
       border:1px solid var(--border);
@@ -409,7 +408,6 @@
     .muted{color:var(--muted)}
     .hidden{display:none !important;}
 
-    /* 地址弹窗 */
     .modal-mask{
       position:fixed;
       inset:0;
@@ -484,7 +482,7 @@
     }
   </style>
 
-  <!-- ===== 新增：账号 / 登录注册 样式（独立 style，不覆盖原有样式） ===== -->
+  <!-- 账号 / 登录注册 样式 -->
   <style>
     #accountBtn{white-space:nowrap}
 
@@ -572,8 +570,6 @@
       </div>
 
       <button class="cart-btn" onclick="toggleCart(true)">🛒 购物车 <span id="cartCount">0</span></button>
-
-      <!-- 新增：账号入口 -->
       <button class="cart-btn" id="accountBtn" onclick="openAccountModal()">👤 登录/注册</button>
     </div>
   </div>
@@ -681,7 +677,7 @@
     </div>
   </div>
 
-  <!-- ===== 新增：账号（登录 / 注册）弹窗 ===== -->
+  <!-- 账号（登录 / 注册）弹窗 -->
   <div class="modal-mask" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="modal" style="width:min(460px,100%)">
       <div class="modal-head">
@@ -1006,7 +1002,6 @@
       const orderNo = "ORD" + Date.now();
       const trackingNo = "SF" + Math.floor(Math.random() * 1e10);
 
-      // 演示：把“最近订单”的快递单号放到快递查询输入框，方便用户去查询
       trackingNoEl.value = trackingNo;
 
       cart.clear();
@@ -1078,15 +1073,21 @@
     loadAddress();
   </script>
 
-  <!-- ===== 新增：账号 / 登录注册 逻辑（独立 script，不改动上面任何原有代码） ===== -->
+  <!-- ===== 账号 / 登录注册 逻辑（修复版） ===== -->
   <script>
-    const USERS_KEY = "snack_planet_users";
-    const SESSION_KEY = "snack_planet_session";
+    (function () {
+      "use strict";
 
-    let authMode = "login"; // "login" | "register"
+      const USERS_KEY = "snack_planet_users";
+      const SESSION_KEY = "snack_planet_session";
+      let authMode = "login";
 
-    /* ---------- 数据层 ---------- */
-    function readUsers(){
-      try{
-        const raw = localStorage.getItem(USERS_KEY);
-        const data = raw ? JSON.parse(raw) :
+      /* ================= 数据层 ================= */
+      function readUsers() {
+        try {
+          const raw = localStorage.getItem(USERS_KEY);
+          if (!raw) return {};
+          const data = JSON.parse(raw);
+          return data && typeof data === "object" ? data : {};
+        } catch (e) {
+        
